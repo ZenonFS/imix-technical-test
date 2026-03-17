@@ -1,0 +1,15 @@
+site_name: Prueba Técnica IMIX
+theme:
+    name: material
+    palette:
+        primary: teal
+nav:
+    - Inicio: index.md
+    - Arquitectura y Flujo: ARCHITECTURE.md
+
+markdown_extensions:
+    - pymdownx.superfences:
+          custom_fences:
+              - name: mermaid
+                class: mermaid
+                format: !!python/name:pymdownx.superfences.fence_code_format

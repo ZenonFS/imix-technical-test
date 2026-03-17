@@ -1,0 +1,87 @@
+<div class="min-h-screen bg-gray-50 flex flex-col items-center py-16 px-4">
+  <!-- Header -->
+  <header class="text-center mb-12 max-w-xl w-full">
+    <h1 class="text-3xl font-semibold text-gray-900 tracking-tight">Imix IA Processor</h1>
+    <p class="mt-2 text-sm text-gray-500">
+      Enriquece tus solicitudes con IA · Angular 20 + Signals
+    </p>
+  </header>
+
+  <main class="w-full max-w-xl space-y-6">
+    <!-- Formulario -->
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-4">
+      <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">
+        Tu solicitud
+      </label>
+      <textarea
+        [ngModel]="promptInput()"
+        (ngModelChange)="promptInput.set($event)"
+        placeholder="Escribe tu solicitud aquí..."
+        rows="5"
+        [disabled]="isLoading()"
+        class="w-full resize-none rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed transition"
+      ></textarea>
+
+      <button
+        (click)="submitRequest()"
+        [disabled]="isLoading() || !promptInput().trim()"
+        class="w-full rounded-lg bg-gray-900 py-2.5 px-4 text-sm font-medium text-white hover:bg-gray-700 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-150"
+      >
+        {{ isLoading() ? 'Procesando...' : 'Enviar a IA' }}
+      </button>
+    </div>
+
+    <!-- Loading -->
+    @if (isLoading()) {
+      <div
+        class="flex items-center gap-3 bg-white border border-gray-200 rounded-xl px-5 py-4 shadow-sm"
+      >
+        <span
+          class="inline-block h-4 w-4 rounded-full border-2 border-gray-900 border-t-transparent animate-spin"
+        ></span>
+        <p class="text-sm text-gray-600">La IA está analizando tu petición mediante Vertex AI…</p>
+      </div>
+    }
+
+    <!-- Error -->
+    @if (errorMessage()) {
+      <div class="rounded-xl border border-red-200 bg-red-50 px-5 py-4">
+        <p class="text-sm text-red-700">{{ errorMessage() }}</p>
+      </div>
+    }
+
+    <!-- Resultado -->
+    @if (resultData(); as data) {
+      <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-gray-900">Resultado Procesado</h3>
+          <span
+            class="text-xs font-medium px-2.5 py-1 rounded-full"
+            [ngClass]="{
+              'bg-emerald-100 text-emerald-700': data.status.toLowerCase() === 'success',
+              'bg-red-100 text-red-700': data.status.toLowerCase() === 'error',
+              'bg-gray-100 text-gray-600':
+                data.status.toLowerCase() !== 'success' && data.status.toLowerCase() !== 'error',
+            }"
+          >
+            {{ data.status }}
+          </span>
+        </div>
+
+        <div class="px-6 py-5 space-y-4">
+          <div>
+            <p class="text-xs text-gray-400 uppercase tracking-wider mb-1">Prompt Original</p>
+            <p class="text-sm text-gray-700 leading-relaxed">{{ data.prompt }}</p>
+          </div>
+
+          <div class="border-t border-gray-100 pt-4">
+            <p class="text-xs text-gray-400 uppercase tracking-wider mb-1">Respuesta de la IA</p>
+            <p class="text-sm text-gray-800 leading-relaxed whitespace-pre-wrap">
+              {{ data.aiResult }}
+            </p>
+          </div>
+        </div>
+      </div>
+    }
+  </main>
+</div>
